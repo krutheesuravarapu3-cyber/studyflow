@@ -950,5 +950,360 @@ line-height:2;">
 
 </footer>
 
+<style>
+.sf-tools {
+    margin-top: 30px;
+}
+.sf-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+.sf-tool {
+    background: white;
+    padding: 24px;
+    border-radius: 18px;
+    border: 1px solid #eee;
+    box-shadow: 0 5px 20px #30206008;
+}
+.sf-tool h3 {
+    color: #7955d9;
+}
+.sf-tool input, .sf-tool textarea {
+    width: 100%;
+    padding: 12px;
+    margin: 7px 0;
+    border: 1px solid #ddd;
+    border-radius: 9px;
+    font: inherit;
+}
+.sf-tool button {
+    margin: 6px 3px 6px 0;
+}
+.sf-result {
+    background: #f0ebff;
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+}
+.sf-tool label {
+    display: block;
+    margin-top: 8px;
+}
+@media(max-width:900px) {
+    .sf-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+document.querySelector(".main").insertAdjacentHTML(
+"beforeend", `
+<section class="sf-tools" id="studentTools">
+<h2>✦ Student Tools</h2>
+<p>Everything you need to study smarter.</p>
+
+<div class="sf-grid">
+
+<div class="sf-tool">
+<h3>📊 Marks Calculator</h3>
+<label>Marks obtained</label>
+<input id="sfMarks" type="number" min="0">
+<label>Total marks</label>
+<input id="sfTotal" type="number" min="1">
+<button onclick="sfPercentage('sfMarks','sfTotal','sfMarksResult')">
+Calculate
+</button>
+<div class="sf-result" id="sfMarksResult">
+Your percentage appears here.
+</div>
+</div>
+
+<div class="sf-tool">
+<h3>📅 Attendance Calculator</h3>
+<label>Classes attended</label>
+<input id="sfAttended" type="number" min="0">
+<label>Total classes</label>
+<input id="sfClasses" type="number" min="1">
+<button onclick="sfAttendance()">Calculate</button>
+<div class="sf-result" id="sfAttendanceResult">
+Check your attendance.
+</div>
+</div>
+
+<div class="sf-tool">
+<h3>🎓 CGPA Calculator</h3>
+<p>Enter equally weighted grade points
+separated by commas (0–10 scale).</p>
+<input id="sfGrades" placeholder="8, 9, 7, 10">
+<button onclick="sfCGPA()">Calculate</button>
+<div class="sf-result" id="sfCGPAResult">
+Your CGPA appears here.
+</div>
+</div>
+
+<div class="sf-tool">
+<h3>⏳ Exam Countdown</h3>
+<label>Exam name</label>
+<input id="sfExamName" placeholder="Mathematics">
+<label>Exam date</label>
+<input id="sfExamDate" type="date">
+<button onclick="sfCountdown()">Calculate</button>
+<div class="sf-result" id="sfCountdownResult">
+Select your exam date.
+</div>
+</div>
+
+<div class="sf-tool">
+<h3>🧠 Flashcards</h3>
+<textarea id="sfQuestion"
+placeholder="Enter a question"></textarea>
+<textarea id="sfAnswer"
+placeholder="Enter the answer"></textarea>
+<button onclick="sfAddCard()">Add Card</button>
+
+<div class="sf-result" id="sfCardDisplay">
+No flashcards yet.
+</div>
+
+<button onclick="sfFlipCard()">Flip</button>
+<button onclick="sfNextCard()">Next</button>
+<button onclick="sfDeleteCard()">Delete</button>
+<p id="sfCardCount"></p>
+</div>
+
+<div class="sf-tool">
+<h3>📚 Revision Planner</h3>
+<label>Topic to revise</label>
+<input id="sfTopic" placeholder="Chemical reactions">
+<label>First study date</label>
+<input id="sfRevisionDate" type="date">
+<button onclick="sfRevision()">Generate Plan</button>
+<div class="sf-result" id="sfRevisionResult">
+Your revision dates appear here.
+</div>
+</div>
+
+</div>
+</section>
+`);
+
+function sfGet(id) {
+    return document.getElementById(id);
+}
+
+function sfPercentage(a,b,result) {
+    const x = Number(sfGet(a).value);
+    const y = Number(sfGet(b).value);
+
+    if (!sfGet(a).value.trim() ||
+        !sfGet(b).value.trim() ||
+        !Number.isFinite(x) ||
+        !Number.isFinite(y) ||
+        y <= 0 || x < 0 || x > y) {
+        sfGet(result).textContent =
+        "Please enter valid numbers.";
+        return;
+    }
+
+    sfGet(result).textContent =
+    (x/y*100).toFixed(2) + "%";
+}
+
+function sfAttendance() {
+    const a = Number(sfGet("sfAttended").value);
+    const t = Number(sfGet("sfClasses").value);
+    const out = sfGet("sfAttendanceResult");
+
+    if (!sfGet("sfAttended").value.trim() ||
+        !sfGet("sfClasses").value.trim() ||
+        !Number.isInteger(a) ||
+        !Number.isInteger(t) ||
+        t <= 0 || a < 0 || a > t) {
+        out.textContent = "Enter valid class counts.";
+        return;
+    }
+
+    const percent = a/t*100;
+    const needed = Math.max(0,3*t-4*a);
+
+    out.textContent =
+    "Attendance: " + percent.toFixed(2) + "% | " +
+    (percent >= 75
+    ? "You meet the 75% target."
+    : "Attend the next " + needed +
+      " consecutive classes to reach 75%.");
+}
+
+function sfCGPA() {
+    const parts = sfGet("sfGrades").value.split(",");
+    const grades = parts.map(x => Number(x.trim()));
+
+    if (parts.some(x => !x.trim()) ||
+        grades.some(x => !Number.isFinite(x) ||
+        x < 0 || x > 10)) {
+        sfGet("sfCGPAResult").textContent =
+        "Enter valid grade points from 0 to 10.";
+        return;
+    }
+
+    const avg = grades.reduce((a,b)=>a+b,0)
+    / grades.length;
+
+    sfGet("sfCGPAResult").textContent =
+    "CGPA: " + avg.toFixed(2) + " / 10";
+}
+
+function sfCountdown() {
+    const name = sfGet("sfExamName").value.trim()
+    || "Your exam";
+    const date = sfGet("sfExamDate").value;
+    const out = sfGet("sfCountdownResult");
+
+    if (!date) {
+        out.textContent = "Select an exam date.";
+        return;
+    }
+
+    const now = new Date();
+    const today = Date.UTC(now.getFullYear(),
+    now.getMonth(),now.getDate());
+
+    const days = Math.round(
+    (Date.parse(date)-today)/86400000);
+
+    out.textContent = days < 0
+    ? "This exam date has passed."
+    : days === 0
+    ? name + " is today!"
+    : days + " days until " + name;
+}
+
+let sfCards = [];
+
+try {
+    sfCards = JSON.parse(
+    localStorage.getItem("sfFlashcards") || "[]");
+    if (!Array.isArray(sfCards)) sfCards = [];
+} catch(e) {
+    sfCards = [];
+}
+
+let sfIndex = 0;
+let sfFlipped = false;
+
+function sfSaveCards() {
+    localStorage.setItem(
+    "sfFlashcards",JSON.stringify(sfCards));
+}
+
+function sfShowCard() {
+    sfGet("sfCardDisplay").textContent =
+    sfCards.length
+    ? (sfFlipped
+      ? sfCards[sfIndex].answer
+      : sfCards[sfIndex].question)
+    : "No flashcards yet.";
+
+    sfGet("sfCardCount").textContent =
+    sfCards.length
+    ? "Card " + (sfIndex+1) + " of " + sfCards.length
+    : "0 cards";
+}
+
+function sfAddCard() {
+    const q = sfGet("sfQuestion").value.trim();
+    const a = sfGet("sfAnswer").value.trim();
+
+    if (!q || !a) {
+        alert("Enter both question and answer.");
+        return;
+    }
+
+    sfCards.push({question:q,answer:a});
+    sfIndex = sfCards.length-1;
+    sfFlipped = false;
+    sfSaveCards();
+
+    sfGet("sfQuestion").value = "";
+    sfGet("sfAnswer").value = "";
+    sfShowCard();
+}
+
+function sfFlipCard() {
+    sfFlipped = !sfFlipped;
+    sfShowCard();
+}
+
+function sfNextCard() {
+    if (!sfCards.length) return;
+    sfIndex = (sfIndex+1)%sfCards.length;
+    sfFlipped = false;
+    sfShowCard();
+}
+
+function sfDeleteCard() {
+    if (!sfCards.length) return;
+    if (!confirm("Delete this flashcard?")) return;
+    sfCards.splice(sfIndex,1);
+    sfIndex = Math.max(0,
+    Math.min(sfIndex,sfCards.length-1));
+    sfFlipped = false;
+    sfSaveCards();
+    sfShowCard();
+}
+
+sfShowCard();
+
+function sfRevision() {
+    const topic = sfGet("sfTopic").value.trim();
+    const date = sfGet("sfRevisionDate").value;
+    const out = sfGet("sfRevisionResult");
+
+    if (!topic || !date) {
+        out.textContent = "Enter a topic and date.";
+        return;
+    }
+
+    out.replaceChildren();
+
+    const title = document.createElement("strong");
+    title.textContent = topic;
+    out.append(title);
+
+    [1,3,7,14,30].forEach((day,i)=>{
+        const d = new Date(date+"T12:00:00");
+        d.setDate(d.getDate()+day);
+
+        const p = document.createElement("p");
+        p.textContent = "Revision "+(i+1)+": "+
+        d.toLocaleDateString();
+        out.append(p);
+    });
+}
+
+const sfMenu = document.createElement("div");
+sfMenu.className = "menu";
+sfMenu.textContent = "🧰 Student Tools";
+
+sfMenu.onclick = function() {
+    document.querySelectorAll(".menu").forEach(
+    m => m.classList.remove("active"));
+    sfMenu.classList.add("active");
+    sfGet("studentTools").scrollIntoView({
+        behavior:"smooth"
+    });
+};
+
+document.querySelector(".sidebar").append(sfMenu);
+
+const sfFooter = document.querySelector("body > footer");
+if (sfFooter) {
+    document.querySelector(".main").append(sfFooter);
+}
+</script>
+
 </body>
 </html>
