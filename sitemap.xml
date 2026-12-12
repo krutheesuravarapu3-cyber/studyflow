@@ -1,6 +1,25 @@
+
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://krutheesuravarapu3-cyber.github.io/studyflow/</loc>
-  </url>
+
+<url>
+<loc>https://krutheesuravarapu3-cyber.github.io/studyflow/</loc>
+</url>
+
+<url>
+<loc>https://krutheesuravarapu3-cyber.github.io/studyflow/about.html</loc>
+</url>
+
+<url>
+<loc>https://krutheesuravarapu3-cyber.github.io/studyflow/privacy.html</loc>
+</url>
+
+<url>
+<loc>https://krutheesuravarapu3-cyber.github.io/studyflow/terms.html</loc>
+</url>
+
+<url>
+<loc>https://krutheesuravarapu3-cyber.github.io/studyflow/guides.html</loc>
+</url>
+
 </urlset>
